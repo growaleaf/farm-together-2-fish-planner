@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Together 2: Fish Farm Planner</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c7c8c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.05rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="number"], select {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    flex: 1 1 180px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .reset-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .reset-btn:hover {
+    border-color: var(--accent);
+  }
+  .toggle-btn {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .toggle-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .view {
+    display: none;
+  }
+  .view.active {
+    display: block;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin: 2px 4px 2px 0;
+    font-size: 0.78rem;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Farm Together 2: Fish Farm Planner</h1>
+  <p class="sub">Deciding which fish pond to stock next? Find maturity time, farm level, tile cost, base harvest and unlock requirements for all 47 fish in 10 seconds.</p>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-all">All fish</button>
+    <button type="button" class="tab-btn" id="tab-planner">Planner</button>
+  </div>
+
+  <div class="view active" id="view-all">
+    <div class="panel">
+      <h2>Filters</h2>
+      <div class="controls">
+        <div>
+          <label for="family-filter">Fish family</label>
+          <select id="family-filter">
+            <option value="">Any family</option>
+          </select>
+        </div>
+        <div>
+          <label for="level-filter">Max farm level</label>
+          <input type="number" id="level-filter" min="1" placeholder="e.g. 20">
+        </div>
+        <div style="flex: 1 1 100%;">
+          <label for="search-input">Search by name</label>
+          <input type="text" id="search-input" placeholder="e.g. Clownfish">
+        </div>
+        <div style="flex: 0 0 auto; align-self: flex-end;">
+          <button type="button" class="reset-btn" id="reset-btn">Reset filters</button>
+        </div>
+      </div>
+      <table id="fish-table">
+        <thead>
+          <tr>
+            <th data-key="name">Name<span class="arrow"></span></th>
+            <th data-key="fishFamily">Family<span class="arrow"></span></th>
+            <th data-key="timeToMatureMinutes">Time to mature<span class="arrow"></span></th>
+            <th data-key="farmLevel">Farm level<span class="arrow"></span></th>
+            <th data-key="costPerTile">Cost per tile<span class="arrow"></span></th>
+            <th data-key="baseHarvestCoins">Base harvest<span class="arrow"></span></th>
+            <th>Resource</th>
+            <th>Requires</th>
+          </tr>
+        </thead>
+        <tbody id="fish-tbody"></tbody>
+      </table>
+      <div id="fish-empty" class="empty" style="display:none;">No fish matches this filter combination.</div>
+    </div>
+  </div>
+
+  <div class="view" id="view-planner">
+    <div class="panel">
+      <h2>Planner: what can I stock right now?</h2>
+      <div class="controls">
+        <div>
+          <label for="planner-level">Your farm level</label>
+          <input type="number" id="planner-level" min="1" value="1">
+        </div>
+        <div style="flex: 0 0 auto; align-self: flex-end;">
+          <button type="button" class="toggle-btn active" id="sort-per-cost">Sort by coins per tile cost</button>
+        </div>
+        <div style="flex: 0 0 auto; align-self: flex-end;">
+          <button type="button" class="toggle-btn" id="sort-per-minute">Sort by coins per minute</button>
+        </div>
+      </div>
+      <table id="planner-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Family</th>
+            <th>Time to mature</th>
+            <th>Farm level</th>
+            <th>Cost per tile</th>
+            <th>Base harvest</th>
+            <th id="planner-ratio-header">Coins per tile cost</th>
+            <th>Requires</th>
+          </tr>
+        </thead>
+        <tbody id="planner-tbody"></tbody>
+      </table>
+      <div id="planner-empty" class="empty" style="display:none;">No fish matches this farm level.</div>
+    </div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: bloxodes.com, "All 47 Fish, Unlocks and Resources in Farm Together 2" (https://bloxodes.com/wiki/farm-together-2/fish). Fetched 2026-12-06.</p>
+    <p>47 fish parsed, matching the page's own stated total. Coins per tile cost and coins per minute are derived here from the source's own base harvest coins, tile cost and parsed minute figures; they are not sell prices and none is invented. Single source; verify in game.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  function allFamilies() {
+    var set = new Set();
+    FISH.forEach(function (f) { set.add(f.fishFamily); });
+    return Array.from(set).sort(function (a, b) { return a.localeCompare(b); });
+  }
+
+  function fillSelect(sel, values) {
+    values.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  function appendCell(tr, content) {
+    var td = document.createElement("td");
+    if (content instanceof Node) {
+      td.appendChild(content);
+    } else {
+      td.textContent = content;
+    }
+    tr.appendChild(td);
+  }
+
+  function pillList(values) {
+    var wrap = document.createElement("div");
+    values.forEach(function (v) {
+      var pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = v;
+      wrap.appendChild(pill);
+    });
+    return wrap;
+  }
+
+  function harvestText(f) {
+    var parts = [];
+    if (f.baseHarvestCoins !== null) parts.push(f.baseHarvestCoins + " coins");
+    if (f.baseHarvestXp !== null) parts.push(f.baseHarvestXp + " XP");
+    return parts.length ? parts.join(", ") : "-";
+  }
+
+  // ---- All fish view ----
+  var familyFilter = document.getElementById("family-filter");
+  var levelFilter = document.getElementById("level-filter");
+  var searchInput = document.getElementById("search-input");
+  var resetBtn = document.getElementById("reset-btn");
+  var tbody = document.getElementById("fish-tbody");
+  var emptyMsg = document.getElementById("fish-empty");
+  var headers = document.querySelectorAll("#fish-table th[data-key]");
+
+  var allFamilyNames = allFamilies();
+  fillSelect(familyFilter, allFamilyNames);
+
+  function matchesFamily(f, val) {
+    if (!val) return true;
+    return f.fishFamily === val;
+  }
+
+  function matchesMaxLevel(f, val) {
+    if (!val) return true;
+    if (f.farmLevel === null) return true;
+    return f.farmLevel <= val;
+  }
+
+  var sortKey = "name";
+  var sortDir = 1;
+
+  function currentRows() {
+    var q = searchInput.value.trim().toLowerCase();
+    var family = familyFilter.value;
+    var maxLevel = levelFilter.value ? parseInt(levelFilter.value, 10) : null;
+
+    var rows = FISH.filter(function (f) {
+      return matchesFamily(f, family) &&
+        matchesMaxLevel(f, maxLevel) &&
+        (q.length === 0 || f.name.toLowerCase().indexOf(q) !== -1);
+    });
+
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      var cmp;
+      if (typeof av === "number" || typeof bv === "number") {
+        var an = av === null || av === undefined ? -Infinity : av;
+        var bn = bv === null || bv === undefined ? -Infinity : bv;
+        cmp = an - bn;
+      } else {
+        cmp = String(av || "").localeCompare(String(bv || ""));
+      }
+      if (cmp === 0) return a.name.localeCompare(b.name);
+      return sortDir * cmp;
+    });
+    return rows;
+  }
+
+  function render() {
+    var rows = currentRows();
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      emptyMsg.style.display = "block";
+      return;
+    }
+    emptyMsg.style.display = "none";
+
+    rows.forEach(function (f) {
+      var tr = document.createElement("tr");
+      appendCell(tr, f.name);
+      appendCell(tr, f.fishFamily);
+      appendCell(tr, f.timeToMature);
+      appendCell(tr, f.farmLevel === null ? "-" : String(f.farmLevel));
+      appendCell(tr, f.costPerTile === null ? "-" : f.costPerTile + " coins");
+      appendCell(tr, harvestText(f));
+      appendCell(tr, f.resource === null ? "-" : f.resource);
+      appendCell(tr, f.requires === null ? "-" : pillList(f.requires));
+      tbody.appendChild(tr);
+    });
+  }
+
+  familyFilter.addEventListener("change", render);
+  levelFilter.addEventListener("input", render);
+  searchInput.addEventListener("input", render);
+  resetBtn.addEventListener("click", function () {
+    familyFilter.value = "";
+    levelFilter.value = "";
+    searchInput.value = "";
+    render();
+  });
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = 1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        var arrow = h.querySelector(".arrow");
+        if (arrow) arrow.textContent = "";
+      });
+      th.classList.add("active");
+      var arrow = th.querySelector(".arrow");
+      if (arrow) arrow.textContent = sortDir === 1 ? "↑" : "↓";
+      render();
+    });
+  });
+
+  render();
+
+  // ---- Planner view ----
+  var plannerLevel = document.getElementById("planner-level");
+  var plannerTbody = document.getElementById("planner-tbody");
+  var plannerEmpty = document.getElementById("planner-empty");
+  var sortPerCostBtn = document.getElementById("sort-per-cost");
+  var sortPerMinuteBtn = document.getElementById("sort-per-minute");
+  var ratioHeader = document.getElementById("planner-ratio-header");
+  var plannerMode = "cost";
+
+  function renderPlanner() {
+    var level = plannerLevel.value ? parseInt(plannerLevel.value, 10) : 1;
+
+    var rows = FISH.filter(function (f) {
+      return f.farmLevel === null ? true : f.farmLevel <= level;
+    });
+
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var key = plannerMode === "cost" ? "coinsPerCostDerived" : "coinsPerMinuteDerived";
+      var av = a[key] === null || a[key] === undefined ? -Infinity : a[key];
+      var bv = b[key] === null || b[key] === undefined ? -Infinity : b[key];
+      if (av === bv) return a.name.localeCompare(b.name);
+      return bv - av;
+    });
+
+    plannerTbody.innerHTML = "";
+    if (rows.length === 0) {
+      plannerEmpty.style.display = "block";
+      return;
+    }
+    plannerEmpty.style.display = "none";
+    rows.forEach(function (f) {
+      var tr = document.createElement("tr");
+      appendCell(tr, f.name);
+      appendCell(tr, f.fishFamily);
+      appendCell(tr, f.timeToMature);
+      appendCell(tr, f.farmLevel === null ? "-" : String(f.farmLevel));
+      appendCell(tr, f.costPerTile === null ? "-" : f.costPerTile + " coins");
+      appendCell(tr, harvestText(f));
+      var ratioVal = plannerMode === "cost" ? f.coinsPerCostDerived : f.coinsPerMinuteDerived;
+      appendCell(tr, ratioVal === null || ratioVal === undefined ? "-" : String(ratioVal));
+      appendCell(tr, f.requires === null ? "-" : f.requires.join("; "));
+      plannerTbody.appendChild(tr);
+    });
+  }
+
+  plannerLevel.addEventListener("input", renderPlanner);
+  sortPerCostBtn.addEventListener("click", function () {
+    plannerMode = "cost";
+    sortPerCostBtn.classList.add("active");
+    sortPerMinuteBtn.classList.remove("active");
+    ratioHeader.textContent = "Coins per tile cost";
+    renderPlanner();
+  });
+  sortPerMinuteBtn.addEventListener("click", function () {
+    plannerMode = "minute";
+    sortPerMinuteBtn.classList.add("active");
+    sortPerCostBtn.classList.remove("active");
+    ratioHeader.textContent = "Coins per minute";
+    renderPlanner();
+  });
+  renderPlanner();
+
+  // ---- Tabs ----
+  var tabAll = document.getElementById("tab-all");
+  var tabPlanner = document.getElementById("tab-planner");
+  var viewAll = document.getElementById("view-all");
+  var viewPlanner = document.getElementById("view-planner");
+
+  function activate(tab, view) {
+    [tabAll, tabPlanner].forEach(function (t) { t.classList.remove("active"); });
+    [viewAll, viewPlanner].forEach(function (v) { v.classList.remove("active"); });
+    tab.classList.add("active");
+    view.classList.add("active");
+  }
+
+  tabAll.addEventListener("click", function () { activate(tabAll, viewAll); });
+  tabPlanner.addEventListener("click", function () { activate(tabPlanner, viewPlanner); });
+})();
+</script>
+</body>
+</html>
